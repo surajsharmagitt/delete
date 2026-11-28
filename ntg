@@ -1,0 +1,163 @@
+# DAA Assignment 2: Pattern Matching Algorithms
+**Presenter:** Suraj Sharma  
+**Registration Number:** AP25110070893
+
+### Slide 1: Introduction
+
+Good morning, sir. I am Suraj Sharma, and today I will be presenting my topic, Pattern Matching Algorithms.
+
+I will be discussing three approaches: Brute Force, Boyer-Moore and Knuth-Morris-Pratt, commonly known as KMP.
+
+Rather than just looking at their definitions, I will explain their implementation, how they handle mismatches, and how their time and space complexities differ.
+
+### Slide 2: Problem Definition
+
+In pattern matching, we are given two strings: a text T of length n and a pattern P of length m.
+
+Our objective is to find the starting index of the pattern inside the text.
+
+For this presentation, we are using the text ABABABABC and the pattern ABABC. The expected match starts at index four.
+
+The main challenge is not simply finding the match, but doing so with minimum unnecessary character comparisons.
+
+### Slide 3: Brute Force: Implementation
+
+Let's start with Brute Force.
+
+Looking at the pseudocode, we have an outer loop that iterates through every possible starting position, from zero to n minus m.
+
+For every position, we initialise j to zero. The inner while loop compares the current text character with the corresponding pattern character.
+
+If they match, j is incremented. If j reaches m, it means the complete pattern has been found, and we return the starting index.
+
+Otherwise, we shift the pattern by exactly one position and repeat the process.
+
+The advantage is that implementation is straightforward and requires no preprocessing.
+
+### Slide 4: Brute Force: Analysis
+
+Looking at the example, the first alignment produces four successful comparisons followed by a mismatch. The second alignment fails immediately.
+
+This continues until we reach index four, where the complete pattern matches.
+
+The total number of comparisons is seventeen.
+
+In the worst case, each of the n minus m plus one possible alignments may require m comparisons.
+
+Therefore, worst-case time complexity is O(nm), while auxiliary space complexity is O(1), since we only maintain a few variables.
+
+### Slide 5: Boyer-Moore: Approach
+
+Now, Boyer-Moore takes a more intelligent approach.
+
+Instead of comparing from left to right, it starts from the rightmost character of the pattern.
+
+Its implementation uses two preprocessing rules: the bad-character rule and the good-suffix rule.
+
+We calculate the possible shifts using both rules and select the larger safe shift.
+
+This is important because, unlike Brute Force, we are not restricted to moving just one position after a mismatch.
+
+### Slide 6: Bad-Character Rule
+
+Let's understand the first rule through the example.
+
+At the initial alignment, the character C in the pattern is compared with A in the text, resulting in a mismatch.
+
+We use a last-occurrence table that stores the rightmost position of each character in the pattern.
+
+The last occurrence of A is at index two, while the mismatch occurs at index four.
+
+Therefore, the shift is calculated as four minus two, giving us a shift of two positions.
+
+The same mismatch occurs again, and another shift of two takes us directly to the successful alignment.
+
+We complete the search in just seven character comparisons.
+
+### Slide 7: Good-Suffix Rule
+
+The second rule is the good-suffix rule.
+
+Here, we have already matched the suffix BAB before encountering a mismatch.
+
+Instead of discarding this information, we look for another occurrence of the matched suffix or a suffix that is also a prefix of the pattern.
+
+In this example, AB is both a suffix of the matched portion and a prefix of the pattern.
+
+Therefore, we can safely shift by two positions.
+
+This is how Boyer-Moore uses previously matched characters to avoid unnecessary work.
+
+### Slide 8: KMP: Core Concept
+
+Moving to the third algorithm, KMP follows a different strategy.
+
+It compares characters from left to right, but unlike Brute Force, it does not restart the entire comparison after a mismatch.
+
+It achieves this using an LPS array, which stands for Longest Proper Prefix that is also a Suffix.
+
+For example, in ABAB, AB is both a prefix and a suffix. Therefore, its LPS value is two.
+
+### Slide 9: LPS Preprocessing
+
+Before searching, KMP constructs the LPS array.
+
+For our pattern ABABC, the resulting array is zero, zero, one, two, zero.
+
+Notice that for ABA, the longest matching prefix and suffix is A, giving one. For ABAB, it is AB, giving two.
+
+This preprocessing takes O(m) time and requires O(m) auxiliary space.
+
+The purpose of this array is to tell the algorithm how far the pattern pointer can move back without losing useful information.
+
+### Slide 10: KMP: Worked Example
+
+Now let's see how this works during an actual search.
+
+Initially, the first four characters match. At text index four, we encounter a mismatch.
+
+Instead of moving the text pointer backwards, we update the pattern pointer using the LPS array.
+
+Since the previous matched portion has an LPS value of two, the pattern pointer moves to index two while the text pointer remains unchanged.
+
+The algorithm reuses the information from the previous comparisons. After another fallback, it eventually finds the complete pattern at index four.
+
+The total search comparisons are eleven, excluding preprocessing.
+
+### Slide 11: KMP: Code and Complexity
+
+Looking at the implementation, we maintain two pointers: i for the text and j for the pattern.
+
+When characters match, both pointers advance.
+
+When a mismatch occurs and j is greater than zero, we update j using LPS[j minus one], without moving i.
+
+If j is already zero, we simply advance the text pointer.
+
+This ensures that the text pointer never moves backwards.
+
+As a result, the searching phase takes O(n) time. Including the O(m) preprocessing, the total time complexity is O(n+m).
+
+The auxiliary space complexity is O(m), mainly for storing the LPS array.
+
+### Slide 12: Comparative Analysis
+
+Comparing the three algorithms on our example, Brute Force requires seventeen comparisons, Boyer-Moore requires seven, and KMP requires eleven.
+
+These counts represent only the searching phase, excluding preprocessing.
+
+In terms of worst-case performance, Brute Force has O(nm) time and O(1) auxiliary space.
+
+The basic Boyer-Moore implementation has an O(nm) worst-case bound, with preprocessing tables requiring approximately O(m+sigma) time and space, where sigma represents the alphabet size. Optimised variants can achieve linear search time.
+
+KMP guarantees O(n+m) total time with O(m) auxiliary space.
+
+So, Boyer-Moore can be very efficient in practice, while KMP offers predictable linear-time performance.
+
+### Slide 13: Conclusion
+
+To conclude, Brute Force focuses on simplicity, Boyer-Moore reduces comparisons using intelligent shifts, and KMP avoids repeated work through preprocessing.
+
+Each algorithm has its own advantages depending on the input and performance requirements.
+
+Thank you, sir.
